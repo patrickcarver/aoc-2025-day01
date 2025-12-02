@@ -2,8 +2,8 @@ defmodule Day01 do
   def part1(file_name) do
     file_name
     |> translate_from_file()
-    |> Enum.reduce({50, 0}, fn rotation, {pos, zero_count} ->
-      raw = rem(pos + rotation, 100)
+    |> Enum.reduce({50, 0}, fn rotation, {position, zero_count} ->
+      raw = rem(position + rotation, 100)
 
       cond do
         raw == 0 ->
@@ -22,32 +22,37 @@ defmodule Day01 do
   def part2(file_name) do
     file_name
     |> translate_from_file()
-    |> Enum.reduce({50, 0}, fn delta, {pos, count} ->
-      direction = if delta > 0, do: 1, else: -1
-      steps = abs(delta)
+    |> Enum.reduce({50, 0}, fn rotation, {position, zero_count} ->
+      direction = if rotation > 0, do: 1, else: -1
+      steps = abs(rotation)
 
-      1..steps
-      |> Enum.reduce({pos, count}, fn _step, {current_pos, current_count} ->
-        next_pos = current_pos + direction
-
-        next_pos =
-          cond do
-            next_pos == 100 -> 0
-            next_pos == -1 -> 99
-            true -> next_pos
-          end
-
-        new_count =
-          if next_pos == 0 do
-            current_count + 1
-          else
-            current_count
-          end
-
-        {next_pos, new_count}
-      end)
+      step(steps, zero_count, position, direction)
     end)
     |> elem(1)
+  end
+
+  defp step(0, zero_count, position, _direction) do
+    {position, zero_count}
+  end
+
+  defp step(steps, current_zero_count, current_position, direction) do
+    new_position = current_position + direction
+
+    new_position =
+      cond do
+        new_position == 100 -> 0
+        new_position == -1 -> 99
+        true -> new_position
+      end
+
+    new_zero_count =
+      if new_position == 0 do
+        current_zero_count + 1
+      else
+        current_zero_count
+      end
+
+    step(steps - 1, new_zero_count, new_position, direction)
   end
 
   defp translate_from_file(file_name) do
